@@ -1,26 +1,24 @@
-import Image from "next/image";
-import { AiOutlineArrowRight, AiOutlineArrowUp, AiOutlinePlus } from "react-icons/ai";
+import { FiArrowRight, FiArrowUpRight, FiPlus } from "react-icons/fi";
+import { SiGithub, SiJupyter, SiPython } from "react-icons/si";
+import { github } from "./profiles";
+import { FigurePreview } from "./figure-preview";
+
+const tools = { Python: SiPython, Jupyter: SiJupyter };
 
 export const ProjectCard = ({ project, headingLevel = "h3" }) => {
-  const isExternal = project.href.startsWith("http");
+  const href = project.repo ? `${github}/${project.repo}` : project.href;
+  const isExternal = href.startsWith("https://");
   const Heading = headingLevel;
-  const linkProps = {
-    href: project.href,
-    ...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {}),
-  };
+  const Tool = tools[project.tool];
 
   return (
     <article className="project-card">
-      <a {...linkProps} className="project-image-link" aria-label={`Open ${project.title}${isExternal ? " (opens in a new tab)" : ""}`}>
-        <Image
-          src={project.image}
-          alt={project.imageAlt || project.title}
-          fill
-          sizes="(max-width: 760px) calc(100vw - 40px), (max-width: 1216px) calc((100vw - 96px) / 2), 544px"
-          className="project-image"
-        />
-        <span className="project-open-icon" aria-hidden="true"><AiOutlineArrowUp /></span>
-      </a>
+      <FigurePreview
+        image={project.image}
+        original={project.original}
+        title={project.title}
+        alt={project.imageAlt || project.title}
+      />
       <div className="project-copy">
         <div className="project-meta">
           <span>{project.category}</span>
@@ -31,14 +29,28 @@ export const ProjectCard = ({ project, headingLevel = "h3" }) => {
         <details className="project-details">
           <summary>
             <span>About this project<span className="sr-only">: {project.title}</span></span>
-            <AiOutlinePlus aria-hidden="true" />
+            <FiPlus aria-hidden="true" />
           </summary>
           <p>{project.description}</p>
         </details>
-        <a {...linkProps} className="text-link project-link" aria-label={`${project.linkLabel}: ${project.title}${isExternal ? " (opens in a new tab)" : ""}`}>
-          {project.linkLabel}
-          {isExternal ? <span aria-hidden="true">↗</span> : <AiOutlineArrowRight aria-hidden="true" />}
-        </a>
+        <div className="project-footer">
+          <a
+            href={href}
+            {...(isExternal ? { target: "_blank", rel: "noreferrer" } : {})}
+            className="text-link project-link"
+          >
+            {project.repo ? (
+              <>
+                <SiGithub aria-hidden="true" />
+                <span className="sr-only">GitHub repository </span>
+                {project.repo}
+              </>
+            ) : project.linkLabel}
+            {isExternal ? <FiArrowUpRight aria-hidden="true" className="link-arrow" /> : <FiArrowRight aria-hidden="true" />}
+            {isExternal && <span className="sr-only"> (opens in a new tab)</span>}
+          </a>
+          {Tool && <span className="project-tool"><Tool aria-hidden="true" /> {project.tool}</span>}
+        </div>
       </div>
     </article>
   );

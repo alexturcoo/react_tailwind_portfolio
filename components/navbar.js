@@ -2,12 +2,14 @@ import Link from "next/link";
 import { useRouter } from "next/router";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
+import { FiArrowUpRight, FiDownload, FiMoon, FiSun } from "react-icons/fi";
 import styles from "../styles/Navbar.module.css";
 
 const links = [
-  { href: "/#about", label: "About", section: "about" },
-  { href: "/#skills", label: "Skills", section: "skills" },
+  { href: "/#publications", label: "Publications", section: "publications" },
   { href: "/#projects", label: "Projects", section: "projects" },
+  { href: "/#about", label: "About", section: "about" },
+  { href: "/#skills", label: "Toolkit", section: "skills" },
   { href: "https://nerdvana.blog/", label: "Blog", external: true },
   { href: "/contact", label: "Contact", section: "contact" },
 ];
@@ -16,6 +18,17 @@ const links = [
 const subscribe = () => () => {};
 const getClientSnapshot = () => true;
 const getServerSnapshot = () => false;
+
+function toggleTheme() {
+  const root = document.documentElement;
+  const theme = root.dataset.theme === "dark" ? "light" : "dark";
+  root.dataset.theme = theme;
+  try {
+    localStorage.setItem("theme", theme);
+  } catch {
+    // The switch still works for this page when storage is disabled.
+  }
+}
 
 export const Navbar = () => {
   const router = useRouter();
@@ -27,7 +40,7 @@ export const Navbar = () => {
 
   useEffect(() => {
     const close = () => setOpen(false);
-    const desktop = window.matchMedia("(min-width: 761px)");
+    const desktop = window.matchMedia("(min-width: 901px)");
     router.events.on("routeChangeStart", close);
     router.events.on("hashChangeStart", close);
     desktop.addEventListener("change", close);
@@ -59,7 +72,7 @@ export const Navbar = () => {
 
   useEffect(() => {
     if (router.pathname !== "/") return;
-    const sections = ["home", "about", "skills", "projects"]
+    const sections = ["home", ...links.map((link) => link.section).filter(Boolean)]
       .map((id) => document.getElementById(id))
       .filter(Boolean);
     let frame;
@@ -67,10 +80,13 @@ export const Navbar = () => {
       frame = undefined;
       // Use the closed header height, so opening the mobile menu does not
       // change which section the reader is currently in.
-      const offset = window.innerWidth > 760 ? 114 : 96;
+      const offset = window.innerWidth > 900 ? 108 : 88;
       let current = "home";
       for (const section of sections) {
         if (section.getBoundingClientRect().top <= offset) current = section.id;
+      }
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        current = sections.at(-1)?.id;
       }
       setActiveSection(current);
     };
@@ -106,8 +122,14 @@ export const Navbar = () => {
         }}
       >
         <Link href="/" className={`wordmark ${styles.wordmark}`} onClick={closeMenu}>
-          Alexander Turco<span className="accent">.</span>
+          Alexander Turco
         </Link>
+        {enhanced && (
+          <button type="button" className={styles.theme} onClick={toggleTheme}>
+            <span className={styles.light}><FiMoon aria-hidden="true" /><span className="sr-only">Use dark mode</span></span>
+            <span className={styles.dark}><FiSun aria-hidden="true" /><span className="sr-only">Use light mode</span></span>
+          </button>
+        )}
         <button
           ref={toggleRef}
           type="button"
@@ -126,7 +148,7 @@ export const Navbar = () => {
         <div id="main-navigation-links" className={styles.links} data-enhanced={enhanced} data-open={open}>
           {links.map((link) => link.external ? (
             <a key={link.href} href={link.href} target="_blank" rel="noreferrer" className={styles.link} onClick={closeMenu}>
-              {link.label}<span className={styles.external} aria-hidden="true">↗</span>
+              {link.label}<FiArrowUpRight className={styles.external} aria-hidden="true" />
               <span className="sr-only"> (opens in a new tab)</span>
             </a>
           ) : (
@@ -140,8 +162,8 @@ export const Navbar = () => {
               {link.label}
             </Link>
           ))}
-          <a href="/cv.pdf" className={`${styles.link} ${styles.cv}`} onClick={closeMenu}>
-            CV <span className={styles.fileType}>PDF</span>
+          <a href="/cv.pdf" download="Alexander-Turco-CV.pdf" className={`${styles.link} ${styles.cv}`} onClick={closeMenu}>
+            CV <FiDownload aria-hidden="true" /><span className="sr-only"> (Download PDF)</span>
           </a>
         </div>
       </nav>

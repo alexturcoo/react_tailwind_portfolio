@@ -1,5 +1,6 @@
 import Head from "next/head";
 import { ProjectCollection } from "../components/project-collection";
+import { ProfileLink } from "../components/profiles";
 
 export default function Projects() {
   return (
@@ -10,11 +11,8 @@ export default function Projects() {
       </Head>
       <section className="page-container standalone-section" aria-labelledby="projects-title">
         <header className="section-header">
-          <div>
-            <p className="eyebrow">Selected work</p>
-            <h1 className="page-title" id="projects-title">Projects & research</h1>
-          </div>
-          <p className="section-description">Projects spanning computational biology, biomedical AI, and interpretable machine learning.</p>
+          <h1 className="page-title" id="projects-title">Projects</h1>
+          <ProfileLink type="GitHub" />
         </header>
         <ProjectCollection headingLevel="h2" />
       </section>
