@@ -13,14 +13,6 @@ const papers = [
     summary: "Some stretches of DNA can fold into shapes other than the familiar double helix. We mapped six classes of these sequences across 130 genome assemblies from 65 people. Both their abundance and the predicted stability of their folds varied across populations.",
     figure: "motifs",
   },
-  {
-    title: "Epigenome-informed Polymer Modeling Reveals Chromosome Folding Landscapes across Distinct Genetic and Epigenetic Contexts",
-    authors: ["Saman Bazmi", "Alexander Turco", "Sushant Kumar"],
-    date: "2026-11-06",
-    doi: "10.64898/2026.11.04.764273",
-    summary: "How does a chromosome fold differently across cell types? We used epigenomic data to model the range of shapes a chromosome can take. Much of the variation between cell lines came from contacts between DNA regions that formed rarely but lasted a long time.",
-    figure: "folding",
-  },
 ];
 
 function PaperIllustration({ figure }) {
